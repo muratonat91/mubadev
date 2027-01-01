@@ -35,7 +35,7 @@ section, article { scroll-margin-top: 1.5rem; }
 .birim { font-weight: 750; font-size: 1.12rem; margin-bottom: 0.25rem; }
 .lcd-yazi a { display: inline-block; font-size: 1rem; padding-block: 0.09rem; text-decoration: underline; text-decoration-thickness: 1px; }
 .lcd-yazi a:hover { text-decoration-thickness: 2px; }
-.kadran { position: relative; margin-top: 1.4rem; color: #fff; }
+.kadran { position: relative; margin-top: 1.4rem; color: #fff; user-select: none; }
 .kadran svg { width: 100%; }
 .cizik { stroke: #8b929c; stroke-width: 3; stroke-linecap: round; } .cizik-secili { stroke: var(--sari); stroke-width: 5; }
 .dugme { cursor: pointer; } .dugme-dis { fill: var(--koyu-2); }

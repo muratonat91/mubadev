@@ -11,7 +11,7 @@ Elektronik, web sitesi, web uygulaması ve SaaS işlerini bir ölçü aletinin k
 
 ## Neler var
 
-- Çevrilebilen kadran: seçilen türdeki işler aletin ekranında listelenir
+- Çevrilebilen kadran: tıklayınca ya da tutamağı sürükleyince seçilen türdeki işler aletin ekranında listelenir
 - Dokuz iş: bir elektronik projesi, iki web uygulaması, iki SaaS ürünü ve dört tanıtım sitesi
 - İletişim formu
 

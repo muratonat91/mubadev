@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ISLER, KONUMLAR } from './veri.js';
 
 // Yedi parcali LCD rakami: a ust, b sag ust, c sag alt, d alt, e sol alt, f sol ust, g orta
@@ -13,8 +13,31 @@ const nokta = (aci, r) => [200 + r * Math.sin((aci * Math.PI) / 180), 150 - r * 
 
 export default function OlcuAleti() {
   const [secili, sec] = useState('site');
+  const svg = useRef(null), bas = useRef(null);
   const konum = KONUMLAR.find((k) => k.id === secili), liste = ISLER.filter((i) => i.tur === secili), acik = secili !== 'kapali';
   const cevir = () => sec(KONUMLAR[(KONUMLAR.indexOf(konum) + 1) % KONUMLAR.length].id);
+  // Tutamagi fareyle cevirme: imlecin merkeze gore acisi, en yakin konuma yuvarlanir
+  const aci = (e) => {
+    const r = svg.current.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 400 - 200, y = ((e.clientY - r.top) / r.height) * 262 - 150;
+    return Math.max(-84, Math.min(84, (Math.atan2(x, -y) * 180) / Math.PI));
+  };
+  function tut(e) {
+    if (e.pointerType !== 'mouse') return;
+    bas.current = { x: e.clientX, y: e.clientY, uzak: 0, id: e.pointerId };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function cevir_fare(e) {
+    const b = bas.current; if (!b) return;
+    b.uzak = Math.max(b.uzak, Math.hypot(e.clientX - b.x, e.clientY - b.y));
+    if (b.uzak < 6) return;
+    const a = aci(e);
+    sec(KONUMLAR.reduce((p, k) => (Math.abs(k.aci - a) < Math.abs(p.aci - a) ? k : p)).id);
+  }
+  function birak() {
+    const b = bas.current; bas.current = null;
+    if (!b || b.uzak < 6) cevir(); // suruklemeden tek tik: siradaki konum
+  }
   return (
     <div className="olcer">
       <div className={`lcd ${acik ? '' : 'lcd-kapali'}`} aria-live="polite">
@@ -26,9 +49,9 @@ export default function OlcuAleti() {
       </div>
       <fieldset className="kadran">
         <legend className="gizli">Ne tür işlere bakmak istersiniz?</legend>
-        <svg viewBox="0 0 400 262" aria-hidden="true">
+        <svg ref={svg} viewBox="0 0 400 262" aria-hidden="true">
           {KONUMLAR.map((k) => { const [x1, y1] = nokta(k.aci, 96), [x2, y2] = nokta(k.aci, 107); return <line key={k.id} x1={x1} y1={y1} x2={x2} y2={y2} className={k.id === secili ? 'cizik cizik-secili' : 'cizik'} />; })}
-          <g className="dugme" onClick={cevir}>
+          <g className="dugme" onPointerDown={tut} onPointerMove={cevir_fare} onPointerUp={birak} onPointerCancel={birak}>
             <circle cx="200" cy="150" r="86" className="dugme-dis" />
             <g className="ibre" style={{ transform: `rotate(${konum.aci}deg)` }}>
               <rect x="177" y="68" width="46" height="164" rx="21" className="tutamak" />
